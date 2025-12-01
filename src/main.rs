@@ -1,24 +1,18 @@
-mod templates;
 mod functions;
+mod templates;
 
-use std::env;
 use functions::create_component_files;
+use std::env;
 
-fn main() {
-    let args: Vec<String> = env::args().collect();
-
-    match args.len() {
-        2 => {
-            match create_component_files(&args[1]) {
-                Ok(_) => println!("Component files created successfully"),
-                Err(e) => eprintln!("Error creating component files: {}", e),
-            }
-        }
-        _ => {
-            eprintln!("Usage: {}. Component not created", args[0]);
-            std::process::exit(1);
-        }
-    }
-
+fn parse_args() -> Result<(String, Option<String>), &'static str> {
+    let mut args = env::args().skip(1);
+    let component = args.next().ok_or("Missing component name")?;
+    let directory = args.next();
+    Ok((component, directory))
 }
 
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let (component, directory) = parse_args()?;
+    create_component_files(&component, directory)?;
+    Ok(())
+}
